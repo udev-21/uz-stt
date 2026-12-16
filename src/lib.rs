@@ -326,7 +326,17 @@ fn convert(events: Vec<tinyasr::Event>) -> Vec<LiveEvent> {
 
 /// The Uzbek model writes its Latin text compactly, one letter per sound: ş ç ö ğ for sh ch o' g'. Spell them out
 /// the way people write Uzbek (ASCII apostrophe). Cyrillic and other text passes through unchanged.
+/// Whether `to_standard_latin` rewrites the model's `ş ç ö ğ` as `sh ch o' g'` (off by default; env ALPHABET=old).
+static CONVERT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_convert_to_old_latin(on: bool) {
+    CONVERT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
 pub fn to_standard_latin(word: &str) -> String {
+    if !CONVERT.load(std::sync::atomic::Ordering::Relaxed) {
+        return word.to_string(); // keep the model's own spelling: ş ç ö ğ, the new Uzbek Latin alphabet
+    }
     let chars: Vec<char> = word.chars().collect();
     let mut out = String::with_capacity(word.len() + 4);
     for (i, &c) in chars.iter().enumerate() {

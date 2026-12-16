@@ -15,7 +15,7 @@
 //! channel by channel: each side is transcribed and diarized on its own, words leaking in from the other side are
 //! dropped, and the utterances carry "channel": 0 | 1. Any other upload is mixed to mono.
 //!
-//! Env: PORT (8080), HOST (127.0.0.1), THREADS (4), CONCURRENCY (1), MAX_STREAMS (4), MODELS_DIR (models),
+//! Env: ALPHABET (new: the model's ş ç ö ğ; old: sh ch o' g'), PORT (8080), HOST (127.0.0.1), THREADS (4), CONCURRENCY (1), MAX_STREAMS (4), MODELS_DIR (models),
 //!      DIARIZER_URL (http://127.0.0.1:8081)
 
 use std::collections::HashMap;
@@ -91,6 +91,8 @@ async fn main() {
     let max_streams: usize = env("MAX_STREAMS", 4);
     let models_dir: PathBuf = env("MODELS_DIR", PathBuf::from("models"));
 
+    // The model writes the new Uzbek Latin alphabet (ş ç ö ğ), as Telegram does. ALPHABET=old gives sh ch o' g'.
+    uz_stt::set_convert_to_old_latin(env("ALPHABET", "new".to_string()) == "old");
     let t = std::time::Instant::now();
     let engine = Engine::load(&models_dir, threads).unwrap_or_else(|e| panic!("failed to load models: {e}"));
     println!("model loaded in {:.2}s, languages {:?}, threads {threads}, concurrency {concurrency}", t.elapsed().as_secs_f32(), engine.langs());
