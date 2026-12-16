@@ -30,11 +30,18 @@ With the server running (needs [uv](https://docs.astral.sh/uv/)):
 
 Options: `--lang`, `--beam`, `--device`, `--copy` (copy the result to the clipboard).
 
-## Build from source
+## Install from source (Linux and macOS)
+
+Needs [Rust](https://rustup.rs) and `ffmpeg` (`apt install ffmpeg` / `brew install ffmpeg`); `uv` for the dictation tool.
 
 ```bash
-cargo build --release && ./target/release/uz-stt
+git clone https://github.com/udev-21/uz-stt && cd uz-stt
+make
+sudo make install                   # or: make install PREFIX=$HOME/.local
+uz-stt                              # server; then in another terminal: uz-stt-dictate
 ```
+
+`make uninstall` removes it. Without installing: `cargo build --release && ./target/release/uz-stt`.
 
 Settings (`PORT`, `HOST`, `THREADS`, ...), the full API, speaker diarization and benchmarks: [docs/REFERENCE.md](docs/REFERENCE.md).
 
