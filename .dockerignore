@@ -1,0 +1,7 @@
+.git
+target
+samples
+diarization-bench
+diarizer
+docs
+**/__pycache__

@@ -1,0 +1,16 @@
+# Used by the release workflow: packs the binary already built for each architecture
+# (bin/amd64/uz-stt, bin/arm64/uz-stt). Built on Ubuntu 24.04, the same as the binary.
+FROM ubuntu:24.04
+ARG TARGETARCH
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --home /app --shell /usr/sbin/nologin uzstt
+WORKDIR /app
+COPY bin/${TARGETARCH}/uz-stt /usr/local/bin/uz-stt
+COPY models /app/models
+USER uzstt
+ENV HOST=0.0.0.0 PORT=8080 MODELS_DIR=/app/models
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s CMD curl -fs http://127.0.0.1:8080/health || exit 1
+ENTRYPOINT ["uz-stt"]

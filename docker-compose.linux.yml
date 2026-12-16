@@ -1,0 +1,22 @@
+# Linux (Docker Engine + the compose plugin):
+#   docker compose -f docker-compose.linux.yml up -d
+# Open http://localhost:8080. Pulls ghcr.io/udev-21/uz-stt; `up -d --build` builds from source instead.
+services:
+  uz-stt:
+    image: ghcr.io/udev-21/uz-stt:latest
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"   # change the left side for another port; drop 127.0.0.1: to open it to the network
+    environment:
+      THREADS: "4"
+      CONCURRENCY: "1"
+      # ALPHABET: old           # sh ch o' g' instead of the model's ş ç ö ğ
+    read_only: true
+    tmpfs:
+      - /tmp                    # uploads are kept here while ffmpeg reads them
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

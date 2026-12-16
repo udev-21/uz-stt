@@ -30,6 +30,26 @@ With the server running (needs [uv](https://docs.astral.sh/uv/)):
 
 Options: `--lang`, `--beam`, `--device`, `--copy` (copy the result to the clipboard).
 
+## Docker
+
+A multi-arch image (`linux/amd64`, `linux/arm64`: Linux, Intel Macs and Apple Silicon) is published to
+`ghcr.io/udev-21/uz-stt`. With Docker Engine (or Docker Desktop) and its compose plugin:
+
+```bash
+# Linux
+curl -LO https://raw.githubusercontent.com/udev-21/uz-stt/main/docker-compose.linux.yml
+docker compose -f docker-compose.linux.yml up -d
+
+# macOS
+curl -LO https://raw.githubusercontent.com/udev-21/uz-stt/main/docker-compose.macos.yml
+docker compose -f docker-compose.macos.yml up -d
+```
+
+Open http://localhost:8080. Stop with `docker compose -f <file> down`. In a clone, add `--build` to build the image
+from source instead of pulling it. The port is bound to `127.0.0.1`; edit `ports:` to open it to the network. The
+container has no microphone: use the page from the host's browser (`localhost` allows the mic) or upload files.
+Speaker diarization (`?diarize=1`) needs the separate Python sidecar and is not in the image.
+
 ## Install from source (Linux and macOS)
 
 Needs [Rust](https://rustup.rs) and `ffmpeg` (`apt install ffmpeg` / `brew install ffmpeg`); `uv` for the dictation tool.

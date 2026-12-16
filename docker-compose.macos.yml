@@ -1,0 +1,16 @@
+# macOS (Docker Desktop, Apple Silicon or Intel; the image is multi-arch and runs as a Linux container):
+#   docker compose -f docker-compose.macos.yml up -d
+# Open http://localhost:8080. Pulls ghcr.io/udev-21/uz-stt; `up -d --build` builds from source instead.
+# Docker Desktop's VM needs about 2 GB of memory (Settings > Resources); raise THREADS if you give it more CPUs.
+services:
+  uz-stt:
+    image: ghcr.io/udev-21/uz-stt:latest
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"   # the container cannot use the host network on macOS, so the port is mapped
+    environment:
+      THREADS: "4"
+      CONCURRENCY: "1"
+      # ALPHABET: old           # sh ch o' g' instead of the model's ş ç ö ğ
