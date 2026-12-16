@@ -699,26 +699,41 @@ $("file").addEventListener("change", (e) => {
 
 $("recBtn").addEventListener("click", async () => {
   if (rec && rec.state === "recording") { rec.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("status").textContent = "Mikrofon bu sahifada ishlamaydi: sahifani http://localhost:8080 yoki HTTPS orqali oching.";
+    return;
+  }
+  let stream;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    rec = new MediaRecorder(stream);
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    $("status").textContent = "Mikrofonga ruxsat berilmadi: " + (e.name || "") + " " + e.message;
+    return;
+  }
+  try {
+    const mime = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+    rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
     chunks = [];
-    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
+    rec.onerror = (e) => { $("status").textContent = "Yozishda xato: " + ((e.error && e.error.message) || e.type); };
     rec.onstop = () => {
       stream.getTracks().forEach((t) => t.stop());
       clearInterval(timer);
       $("recBtn").className = "primary";
       $("recLabel").textContent = "Ovoz yozish";
-      send(new Blob(chunks, { type: rec.mimeType }), "Mikrofon");
+      const blob = new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" });
+      if (!blob.size) { $("status").textContent = "Ovoz yozilmadi (bo'sh yozuv). Mikrofonni tekshiring va qayta urinib ko'ring."; return; }
+      send(blob, `Mikrofon (${(blob.size / 1024).toFixed(0)} KB)`);
     };
-    rec.start();
+    rec.start(250); // deliver data in pieces, not only at stop
     started = Date.now();
     $("recBtn").className = "rec";
     const tick = () => $("recLabel").textContent = `To'xtatish · ${((Date.now() - started) / 1000).toFixed(0)} s`;
     tick(); timer = setInterval(tick, 250);
     $("status").textContent = "Gapiring...";
   } catch (e) {
-    $("status").textContent = "Mikrofonga ruxsat berilmadi: " + e.message;
+    stream.getTracks().forEach((t) => t.stop());
+    $("status").textContent = "Yozishni boshlab bo'lmadi: " + (e.name || "") + " " + e.message;
   }
 });
 
