@@ -38,6 +38,13 @@ cargo build --release && ./target/release/uz-stt
 
 Settings (`PORT`, `HOST`, `THREADS`, ...), the full API, speaker diarization and benchmarks: [docs/REFERENCE.md](docs/REFERENCE.md).
 
+## Credits
+
+This is a fork of [mfs1011/uz-stt](https://github.com/mfs1011/uz-stt) (Ma'ruf Sheraliyev): the server, speaker
+diarization and benchmarks are theirs. Changes here: `scripts/dictate.py` (terminal dictation) and output in the
+model's own new Uzbek Latin alphabet. Speech recognition is [tinyasr](https://github.com/dkaraush/tinyasr) by dkaraush
+(vendored in `vendor/tinyasr`), the library behind Telegram's voice dictation.
+
 ## License
 
 GPL-3.0-or-later (same as tinyasr). See the reference for model licenses.
